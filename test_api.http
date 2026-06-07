@@ -1,0 +1,91 @@
+### =================================================================
+### KICH BAN 1: Dang nhap Admin & Lay danh sach tac pham (Thay het)
+### =================================================================
+
+# @name adminLogin
+POST http://localhost:8080/api/gallery/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+### Luu Access Token cua Admin tu response de dung cho cac request tiep theo
+@admin_access_token = {{adminLogin.response.body.accessToken}}
+
+### Goi API lay danh sach tac pham voi quyen Admin (Phai thay tat ca 4 tac pham)
+GET http://localhost:8080/api/gallery/artworks
+Authorization: Bearer {{admin_access_token}}
+
+
+### =================================================================
+### KICH BAN 2: Dang nhap Artist & Lay danh sach tac pham (Chi thay public + cua chinh minh)
+### =================================================================
+
+# @name artist1Login
+POST http://localhost:8080/api/gallery/auth/login
+Content-Type: application/json
+
+{
+  "username": "artist1",
+  "password": "artist123"
+}
+
+### Luu Access Token va Refresh Token cua Artist 1
+@artist1_access_token = {{artist1Login.response.body.accessToken}}
+@artist1_refresh_token = {{artist1Login.response.body.refreshToken}}
+
+### Goi API lay danh sach tac pham voi quyen Artist 1
+### (Phai thay: 2 tac pham public cua artist 1 & artist 2, va 1 tac pham an cua artist 1 -> Tong cong 3 tac pham)
+GET http://localhost:8080/api/gallery/artworks
+Authorization: Bearer {{artist1_access_token}}
+
+
+### =================================================================
+### KICH BAN 3: Goi API khong truyen Access Token (Phai bao loi 401)
+### =================================================================
+
+GET http://localhost:8080/api/gallery/artworks
+
+
+### =================================================================
+### KICH BAN 4: Dang xuat va su dung lai Access Token cu (Phai bao loi 401)
+### =================================================================
+
+### Dang xuat phien lam viec cua Artist 1
+POST http://localhost:8080/api/gallery/auth/logout
+Authorization: Bearer {{artist1_access_token}}
+Content-Type: application/json
+
+{
+  "refreshToken": "{{artist1_refresh_token}}"
+}
+
+### Thu dung lai Access Token cu cua Artist 1 de lay danh sach (Phai tra ve 401 do token da bi revoke)
+GET http://localhost:8080/api/gallery/artworks
+Authorization: Bearer {{artist1_access_token}}
+
+
+### =================================================================
+### BO SUNG: Lam moi Access Token (Lay Access Token moi bang Refresh Token)
+### =================================================================
+
+# @name artist2Login
+POST http://localhost:8080/api/gallery/auth/login
+Content-Type: application/json
+
+{
+  "username": "artist2",
+  "password": "artist123"
+}
+
+@artist2_refresh_token = {{artist2Login.response.body.refreshToken}}
+
+### Lam moi token su dung Refresh Token cua Artist 2
+POST http://localhost:8080/api/gallery/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{artist2_refresh_token}}"
+}
